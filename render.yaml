@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: monopoly-online
+    env: node
+    buildCommand: pnpm install && pnpm run build
+    startCommand: pnpm run start
+    plan: free

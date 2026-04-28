@@ -1,0 +1,16 @@
+{
+  "name": "monopoly-online",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel -r run dev",
+    "dev:client": "pnpm --filter client run dev",
+    "dev:server": "pnpm --filter server run dev",
+    "build": "pnpm --filter client run build && pnpm --filter server run build",
+    "start": "NODE_ENV=production pnpm --filter server run start",
+    "preview": "pnpm build && pnpm start"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["better-sqlite3", "esbuild"]
+  }
+}
