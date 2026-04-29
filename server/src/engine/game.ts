@@ -337,7 +337,7 @@ export class GameRoom {
 
   // ====== 抽卡 ======
   private drawCard(kind: 'chance' | 'destiny') {
-    const deck = kind === 'chance' ? this.state.chanceDeck : this.state.destinyDeck
+    let deck = kind === 'chance' ? this.state.chanceDeck : this.state.destinyDeck
     if (deck.length === 0) {
       // 重新洗牌
       const fresh = createCardDecks()
@@ -346,6 +346,7 @@ export class GameRoom {
       } else {
         this.state.destinyDeck = fresh.destiny
       }
+      deck = kind === 'chance' ? this.state.chanceDeck : this.state.destinyDeck
     }
 
     const cardId = deck.shift()!

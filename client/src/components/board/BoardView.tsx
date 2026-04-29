@@ -1,5 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import type { Cell, Player } from 'shared/types'
+import { useGameStore } from '../../stores/gameStore'
 import BoardCell from './BoardCell'
 
 interface Props {
@@ -27,6 +28,43 @@ function getGridPosition(index: number, boardSize: number): { row: number; col: 
 export default function BoardView({ board, players }: Props) {
   const boardSize = board.length
   const gridSize = boardSize === 52 ? 14 : 11
+
+  const movingPlayerId = useGameStore(s => s.movingPlayerId)
+  const movingPath = useGameStore(s => s.movingPath)
+  const clearMoving = useGameStore(s => s.clearMoving)
+  const [animIdx, setAnimIdx] = useState(-1)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (!movingPlayerId || movingPath.length === 0) {
+      setAnimIdx(-1)
+      return
+    }
+    setAnimIdx(0)
+    let i = 0
+    const step = () => {
+      i++
+      if (i >= movingPath.length) {
+        setAnimIdx(-1)
+        clearMoving()
+        return
+      }
+      setAnimIdx(i)
+      timerRef.current = setTimeout(step, 200)
+    }
+    timerRef.current = setTimeout(step, 200)
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    }
+  }, [movingPlayerId, movingPath])
+
+  // Override moving player's position with animation position
+  const displayPlayers = useMemo(() => {
+    if (!movingPlayerId || animIdx < 0 || animIdx >= movingPath.length) return players
+    return players.map(p =>
+      p.id === movingPlayerId ? { ...p, position: movingPath[animIdx] } : p
+    )
+  }, [players, movingPlayerId, movingPath, animIdx])
 
   const cellPositions = useMemo(() => {
     const map = new Map<number, { row: number; col: number }>()
@@ -60,7 +98,7 @@ export default function BoardView({ board, players }: Props) {
                   key={`cell-${cell.index}`}
                   style={{ gridRow: row + 1, gridColumn: col + 1 }}
                 >
-                  <BoardCell cell={cell} players={players} />
+                  <BoardCell cell={cell} players={displayPlayers} />
                 </div>
               )
             }

@@ -11,6 +11,7 @@ export function useSocketEvents() {
   const setScreen = useGameStore((s) => s.setScreen)
   const setLobbyPlayers = useGameStore((s) => s.setLobbyPlayers)
   const setGameResults = useGameStore((s) => s.setGameResults)
+  const setMoving = useGameStore((s) => s.setMoving)
 
   useEffect(() => {
     const onState = ({ state }: any) => {
@@ -23,6 +24,7 @@ export function useSocketEvents() {
       setLastDice(null)
     }
     const onDiceRolled = ({ dice }: any) => setLastDice(dice)
+    const onPlayerMoved = ({ playerId, path }: any) => setMoving(playerId, path)
     const onCellLanded = ({ options }: any) => setOptions(options)
     const onCardDrawn = ({ card }: any) => setPendingCard(card)
     const onCardRevealed = () => setPendingCard(null)
@@ -34,6 +36,7 @@ export function useSocketEvents() {
     socket.on('state:full', onState)
     socket.on('turn:changed', onTurnChanged)
     socket.on('dice:rolled', onDiceRolled)
+    socket.on('player:moved', onPlayerMoved)
     socket.on('cell:landed', onCellLanded)
     socket.on('card:drawn', onCardDrawn)
     socket.on('card:revealed', onCardRevealed)
@@ -46,6 +49,7 @@ export function useSocketEvents() {
       socket.off('state:full', onState)
       socket.off('turn:changed', onTurnChanged)
       socket.off('dice:rolled', onDiceRolled)
+      socket.off('player:moved', onPlayerMoved)
       socket.off('cell:landed', onCellLanded)
       socket.off('card:drawn', onCardDrawn)
       socket.off('card:revealed', onCardRevealed)

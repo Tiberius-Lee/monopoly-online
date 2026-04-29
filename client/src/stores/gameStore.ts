@@ -47,6 +47,12 @@ interface GameStore {
   // 结算
   gameResults: any[] | null
   setGameResults: (results: any[] | null) => void
+
+  // 移动动画
+  movingPlayerId: string | null
+  movingPath: number[]
+  setMoving: (playerId: string, path: number[]) => void
+  clearMoving: () => void
 }
 
 interface GameResult {
@@ -109,4 +115,9 @@ export const useGameStore = create<GameStore>((set) => ({
 
   gameResults: null as any[] | null,
   setGameResults: (results) => set({ gameResults: results }),
+
+  movingPlayerId: null,
+  movingPath: [],
+  setMoving: (playerId, path) => set({ movingPlayerId: playerId, movingPath: path }),
+  clearMoving: () => set({ movingPlayerId: null, movingPath: [] }),
 }))
