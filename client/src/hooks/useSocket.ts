@@ -21,7 +21,6 @@ export function useSocketEvents() {
     const onTurnChanged = () => {
       setOptions([])
       setPendingCard(null)
-      setLastDice(null)
     }
     const onDiceRolled = ({ dice }: any) => setLastDice(dice)
     const onPlayerMoved = ({ playerId, path }: any) => setMoving(playerId, path)

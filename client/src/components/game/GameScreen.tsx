@@ -30,9 +30,11 @@ export default function GameScreen() {
 
   useSocketEvents()
 
+  const currentPlayer = gameState?.players[gameState.currentPlayerIndex]
   const canRoll = gameState
     ? gameState.phase === 'rolling'
-      && gameState.players[gameState.currentPlayerIndex]?.id === myId
+      && currentPlayer?.id === myId
+      && !currentPlayer?.inJail
     : false
 
   const isMyTurn = gameState

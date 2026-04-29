@@ -78,7 +78,7 @@ export class GameRoom {
   }
 
   // ====== 掷骰子 ======
-  rollDice(): { dice: [number, number]; path: number[]; passedGo: boolean } {
+  rollDice(): { dice: [number, number]; path: number[]; passedGo: boolean; rolledPlayerId: string } {
     const player = this.currentPlayer
 
     // 磁力骰子效果
@@ -108,10 +108,11 @@ export class GameRoom {
           player.jailTurns = 0
           this.addTicker(`${player.name} 服刑期满，出狱。`)
         } else {
+          const rolledPlayerId = player.id
           this.addTicker(`${player.name} 在监狱中，等待出狱...`)
           this.state.phase = 'rolling'
           this.nextTurn()
-          return { dice, path: [], passedGo: false }
+          return { dice, path: [], passedGo: false, rolledPlayerId }
         }
       }
     }
@@ -125,7 +126,7 @@ export class GameRoom {
     }
 
     this.state.phase = 'moving'
-    return { dice, path, passedGo }
+    return { dice, path, passedGo, rolledPlayerId: player.id }
   }
 
   // ====== 处理落脚格子 ======

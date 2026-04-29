@@ -92,11 +92,22 @@ export function setupRoomHandlers(io: TypedServer) {
       if (game.currentPlayer.id !== getPlayerIdFromSocket(game, socket.id)) return
       if (game.state.phase !== 'rolling') return
 
-      const { dice, path, passedGo } = game.rollDice()
-      io.to(data.roomCode).emit('dice:rolled', { dice, playerId: game.currentPlayer.id })
+      const { dice, path, passedGo, rolledPlayerId } = game.rollDice()
+      io.to(data.roomCode).emit('dice:rolled', { dice, playerId: rolledPlayerId })
+
+      // 监狱提前返回：path 为空，turn 已在 rollDice() 内推进
+      if (path.length === 0) {
+        io.to(data.roomCode).emit('state:full', { state: game.state })
+        broadcastTickers(io, data.roomCode, game)
+        io.to(data.roomCode).emit('turn:changed', {
+          playerId: game.currentPlayer.id,
+          turnNumber: game.state.turnNumber,
+        })
+        return
+      }
 
       io.to(data.roomCode).emit('player:moved', {
-        playerId: game.currentPlayer.id,
+        playerId: rolledPlayerId,
         path,
       })
 
